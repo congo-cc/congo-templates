@@ -1,9 +1,7 @@
 <project name="congo-templates" default="jar">
-    <target name="check-parser-uptodate">
-        <uptodate property="parser.uptodate"
-            targetfile="build/generated-java/org/congocc/templates/core/parser/CTLParser.java">
-            <srcfiles dir="src/ccc" includes="*.ccc" />
-        </uptodate>
+    <target name="clean">
+        <delete file="congo-templates.jar" />
+        <delete dir="build" />
     </target>
 
     <target name="congo-init">
@@ -24,6 +22,13 @@
         />
     </target>
 
+    <target name="check-parser-uptodate">
+        <uptodate property="parser.uptodate"
+            targetfile="build/generated-java/org/congocc/templates/core/parser/CTLParser.java">
+            <srcfiles dir="src/ccc" includes="*.ccc" />
+        </uptodate>
+    </target>
+
     <target name="get-congo-jar" depends="congo-init" unless="congo.jar.location">
         <mkdir dir="bootstrap"/>
         <echo>Downloading congo jar...</echo>
@@ -35,9 +40,11 @@
         />
     </target>
 
-    <target name="clean">
-        <delete file="congo-templates.jar" />
-        <delete dir="build" />
+    <target name="update-jar">
+        <get src="https://parsers.org/download/congocc.jar"
+             dest="bootstrap/congocc.jar"
+             usetimestamp="true"
+        />
     </target>
 
     <target name="build-parser" depends="check-parser-uptodate,get-congo-jar" unless="parser.uptodate">
@@ -45,7 +52,7 @@
             <assertions>
                 <enable />
             </assertions>
-            <arg line="-n -q -d build src/ccc/CTL.ccc" />
+            <arg line="-n -q -d build/generated-java src/ccc/CTL.ccc" />
         </java>
     </target>
 
